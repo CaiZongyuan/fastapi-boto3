@@ -1,6 +1,6 @@
 # FastAPI Boto3
 
-Full-stack application with FastAPI backend and React frontend.
+Full-stack application with FastAPI backend, React frontend, and S3-compatible object storage.
 
 ## Technology Stack
 
@@ -10,6 +10,8 @@ Full-stack application with FastAPI backend and React frontend.
 - PostgreSQL - Database
 - JWT - Authentication
 - Alembic - Database migrations
+- boto3 - S3-compatible storage (Cloudflare R2)
+- Pillow - Image processing (WebP conversion)
 - Pytest - Testing
 
 **Frontend:**
@@ -133,7 +135,9 @@ fastapi-boto3/
 │   ├── app/
 │   │   ├── alembic/           # Database migrations
 │   │   ├── api/               # API routes and dependencies
+│   │   │   └── routes/        # media, storage, users, items, etc.
 │   │   ├── core/              # Config, database, security
+│   │   ├── services/          # Business logic (images, s3)
 │   │   ├── models.py          # SQLModel models
 │   │   ├── crud.py            # CRUD operations
 │   │   └── main.py            # FastAPI entry point
@@ -143,13 +147,21 @@ fastapi-boto3/
 │   ├── src/
 │   │   ├── client/            # Auto-generated API client
 │   │   ├── components/        # React components
-│   │   ├── routes/            # File-based routes
+│   │   ├── routes/            # File-based routes (media, items, etc.)
 │   │   └── hooks/             # Custom React hooks
 │   └── tests/                 # E2E tests (Playwright)
 ├── compose.yml                # Production Docker Compose
 ├── compose.override.yml       # Development overrides
 └── .env                       # Environment variables
 ```
+
+## Features
+
+- **Authentication**: JWT-based user authentication with role-based access control
+- **Media Management**: Image upload with automatic WebP conversion and thumbnail generation
+- **Object Storage**: S3-compatible storage using boto3 (Cloudflare R2 supported)
+- **Storage Quotas**: Per-user and global storage usage tracking
+- **Presigned URLs**: Secure direct-to-S3 uploads and downloads
 
 ## Configuration
 
@@ -164,6 +176,12 @@ Required changes:
 - `SECRET_KEY` - JWT signing key
 - `FIRST_SUPERUSER_PASSWORD` - Admin password
 - `POSTGRES_PASSWORD` - Database password
+
+S3 Storage (optional - for media uploads):
+- `S3_BUCKET_NAME` - S3 bucket name
+- `S3_ENDPOINT_URL` - S3 endpoint (e.g., Cloudflare R2)
+- `S3_ACCESS_KEY_ID` - S3 access key
+- `S3_SECRET_ACCESS_KEY` - S3 secret key
 
 ## Key Patterns
 
