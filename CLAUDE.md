@@ -226,3 +226,11 @@ For production-like testing locally, set `DOMAIN=localhost.tiangolo.com` in `.en
 - `dashboard.localhost.tiangolo.com` → Frontend
 - `localhost.tiangolo.com:8080` → Adminer
 - `localhost.tiangolo.com:8090` → Traefik UI
+
+## Git Commits
+
+When creating git commits:
+- **Commit messages must be in English**
+- **DO NOT include** `Co-Authored-By: Claude` or any AI attribution in commit messages
+- Use conventional commit format: `type(scope): description`
+- Types: feat, fix, refactor, docs, test, chore, style, perf
