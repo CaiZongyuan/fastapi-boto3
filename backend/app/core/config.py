@@ -94,6 +94,22 @@ class Settings(BaseSettings):
     FIRST_SUPERUSER: EmailStr
     FIRST_SUPERUSER_PASSWORD: str
 
+    # Storage (S3 compatible, e.g. Cloudflare R2)
+    S3_ENDPOINT_URL: AnyUrl | None = None
+    S3_REGION: str = "auto"
+    S3_BUCKET_NAME: str = ""
+    S3_ACCESS_KEY_ID: str = ""
+    S3_SECRET_ACCESS_KEY: str = ""
+    S3_PRESIGNED_EXPIRES_SECONDS: int = 300
+
+    # Upload limits / image processing
+    MEDIA_MAX_UPLOAD_BYTES: int = 20 * 1024 * 1024
+    STORAGE_GLOBAL_QUOTA_BYTES: int = 10 * 1024 * 1024 * 1024
+    IMAGE_NORMAL_MAX_SIDE: int = 1600
+    IMAGE_THUMB_MAX_SIDE: int = 400
+    IMAGE_WEBP_QUALITY_NORMAL: int = 75
+    IMAGE_WEBP_QUALITY_THUMB: int = 60
+
     def _check_default_secret(self, var_name: str, value: str | None) -> None:
         if value == "changethis":
             message = (

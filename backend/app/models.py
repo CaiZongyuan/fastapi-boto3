@@ -54,6 +54,9 @@ class User(UserBase, table=True):
         sa_type=DateTime(timezone=True),  # type: ignore
     )
     items: list["Item"] = Relationship(back_populates="owner", cascade_delete=True)
+    media_images: list["MediaImage"] = Relationship(
+        back_populates="owner", cascade_delete=True
+    )
 
 
 # Properties to return via API, id is always required
@@ -96,6 +99,39 @@ class Item(ItemBase, table=True):
     owner: User | None = Relationship(back_populates="items")
 
 
+class MediaImage(SQLModel, table=True):
+    __tablename__ = "media_image"
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    created_at: datetime | None = Field(
+        default_factory=get_datetime_utc,
+        sa_type=DateTime(timezone=True),  # type: ignore
+    )
+
+    owner_id: uuid.UUID = Field(
+        foreign_key="user.id", nullable=False, ondelete="CASCADE"
+    )
+    owner: User | None = Relationship(back_populates="media_images")
+
+    original_filename: str | None = Field(default=None, max_length=255)
+    source_content_type: str = Field(max_length=100)
+    source_size_bytes: int
+    source_width: int
+    source_height: int
+
+    normal_key: str = Field(max_length=1024)
+    normal_content_type: str = Field(max_length=100)
+    normal_size_bytes: int
+    normal_width: int
+    normal_height: int
+
+    thumb_key: str = Field(max_length=1024)
+    thumb_content_type: str = Field(max_length=100)
+    thumb_size_bytes: int
+    thumb_width: int
+    thumb_height: int
+
+
 # Properties to return via API, id is always required
 class ItemPublic(ItemBase):
     id: uuid.UUID
@@ -106,6 +142,94 @@ class ItemPublic(ItemBase):
 class ItemsPublic(SQLModel):
     data: list[ItemPublic]
     count: int
+
+
+class MediaImagePublic(SQLModel):
+    id: uuid.UUID
+    created_at: datetime | None = None
+    owner_id: uuid.UUID
+    original_filename: str | None = None
+    source_content_type: str
+    source_size_bytes: int
+    source_width: int
+    source_height: int
+
+    normal_content_type: str
+    normal_size_bytes: int
+    normal_width: int
+    normal_height: int
+
+    thumb_content_type: str
+    thumb_size_bytes: int
+    thumb_width: int
+    thumb_height: int
+
+
+class MediaImagesPublic(SQLModel):
+    data: list[MediaImagePublic]
+    count: int
+
+
+class MediaImageVariantUrl(SQLModel):
+    url: str
+    expires_in: int
+
+
+class UserStorageUsage(SQLModel, table=True):
+    __tablename__ = "user_storage_usage"
+
+    user_id: uuid.UUID = Field(
+        foreign_key="user.id", primary_key=True, nullable=False, ondelete="CASCADE"
+    )
+    bytes_stored: int = 0
+    uploads_count: int = 0
+    r2_class_a_ops: int = 0
+    r2_class_b_ops: int = 0
+    updated_at: datetime | None = Field(
+        default_factory=get_datetime_utc,
+        sa_type=DateTime(timezone=True),  # type: ignore
+    )
+
+
+class UserStorageUsagePublic(SQLModel):
+    user_id: uuid.UUID
+    bytes_stored: int
+    uploads_count: int
+    r2_class_a_ops: int
+    r2_class_b_ops: int
+    updated_at: datetime | None = None
+
+
+class GlobalStorageUsage(SQLModel, table=True):
+    __tablename__ = "global_storage_usage"
+
+    id: int = Field(default=1, primary_key=True)
+    bytes_stored: int = 0
+    uploads_count: int = 0
+    r2_class_a_ops: int = 0
+    r2_class_b_ops: int = 0
+    updated_at: datetime | None = Field(
+        default_factory=get_datetime_utc,
+        sa_type=DateTime(timezone=True),  # type: ignore
+    )
+
+
+class GlobalStorageUsagePublic(SQLModel):
+    bytes_stored: int
+    uploads_count: int
+    r2_class_a_ops: int
+    r2_class_b_ops: int
+    updated_at: datetime | None = None
+
+
+class UserStorageUsagesPublic(SQLModel):
+    data: list[UserStorageUsagePublic]
+    count: int
+
+
+class StorageUsageReport(SQLModel):
+    global_usage: GlobalStorageUsagePublic
+    users: UserStorageUsagesPublic
 
 
 # Generic message
